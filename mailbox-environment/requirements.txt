@@ -1,0 +1,4 @@
+aiosmtpd
+#this is a Python library/package the implements the SMTP protocol (twhich is the actual network protocol email servers use to send and receive email messages).
+# It is used to create an SMTP server that can receive emails and process them in a Python application.
+# This library is useful for building email servers, testing email sending functionality, or creating custom email processing applications.
