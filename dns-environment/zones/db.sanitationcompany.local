@@ -1,0 +1,18 @@
+$TTL 3600
+@   IN  SOA   ns1.sanitationcompany.local. admin.sanitationcompany.local. (
+        2026112801 ; serial
+        3600       ; refresh
+        1800       ; retry
+        604800     ; expire
+        3600 )     ; minimum
+
+    IN  NS    ns1.sanitationcompany.local.
+
+ns1 IN  A     127.0.0.1
+
+; SPF record - authorizes which mail servers can send as this domain
+@   IN  TXT   "v=spf1 ip4:172.20.0.0/16 -all"
+
+; DMARC record - policy for what happens when SPF/DKIM fail
+_dmarc IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@sanitationcompany.local"
+

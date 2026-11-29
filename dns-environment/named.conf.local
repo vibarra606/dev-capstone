@@ -1,0 +1,4 @@
+zone "sanitationcompany.local" {
+    type master;
+    file "/etc/bind/zones/db.sanitationcompany.local";
+};

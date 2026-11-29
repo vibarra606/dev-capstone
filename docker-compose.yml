@@ -1,7 +1,15 @@
+# This is a docker-compose file that will create an isolated network for our lab environment. It will create 4 containers: attack-box, defense-box, business-box, and dns-box.
+# The attack-box will be used to simulate attacks on the business-box,
+# the defense-box will be used to monitor and defend against those attacks, and the dns-box will be used to resolve domain names for the business-box.
 networks:
   isolated_lab_net:
     driver: bridge
 
+# The attack-box will be used to simulate attacks on the business-box. 
+# It will have a fake website running on port 5000, which will be accessible from the defense-box and business-box. 
+# The attack-box will also have a shared volume with the defense-box, where it will store logs of the attacks it performs. 
+# The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity. 
+#The business-box will be a simple web server that will be the target of the attacks from the attack-box. The dns-box will be used to resolve domain names for the business-box, so that it can be accessed by its domain name instead of its IP address.
 services:
   attack-box:
     build: ./attack-environment
@@ -13,6 +21,10 @@ services:
     volumes:
       - shared-logs:/shared-logs # This is where we will store the logs from the attack box to be used by the defense box
 
+
+# The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity.
+# The defense-box will have a shared volume with the attack-box, where it will read the logs from the attack-box and analyze them for any suspicious activity.
+# The defense-box will also have a custom Wazuh rules file that will be used to detect any attacks on the business-box.
   defense-box:
     image: wazuh/wazuh-manager:4.9.0 # This is for the  SIEM tasks we have later on the defense side of the project
     container_name: defense-container
@@ -23,11 +35,24 @@ services:
     volumes:
       - ./defense-environment/wazuh-rules.xml:/var/ossec/etc/rules/local_rules.xml
 
+# The business-box will be a simple web server that will be the target of the attacks from the attack-box.
+# The business-box will have a custom Wazuh rules file that will be used to detect any attacks on the business-box.
   business-box:
     build: ./business-box
     container_name: business-container
     networks:
       - isolated_lab_net
 
+# The dns-box will be used to resolve domain names for the business-box, so that it can be accessed by its domain name instead of its IP address.
+# The dns-box will be running a DNS server that will resolve the domain name of the business-box to its IP address.
+# The dns-box will also have a custom DNS configuration file that will be used to resolve the domain name of the business-box to its IP address.
+  dns-box:
+    build: ./dns-environment
+    container_name: dns-container
+    networks:
+      - isolated_lab_net
+
+# This is a shared volume that will be used to store the logs from the attack-box to be used by the defense-box.
+# The shared volume will be mounted on both the attack-box and the defense-box, so that the attack-box can write logs to it and the defense-box can read logs from it.
 volumes:
   shared-logs:
