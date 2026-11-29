@@ -2,3 +2,8 @@ aiosmtpd
 #this is a Python library/package the implements the SMTP protocol (twhich is the actual network protocol email servers use to send and receive email messages).
 # It is used to create an SMTP server that can receive emails and process them in a Python application.
 # This library is useful for building email servers, testing email sending functionality, or creating custom email processing applications.
+dkimpy 
+# now this is a Python library/package that implements the DKIM (DomainKeys Identified Mail) protocol, which is an email authentication method designed to detect forged sender addresses in emails.
+# It is used to sign and verify email messages using DKIM, which helps to ensure that the email messages are not tampered with during transit and that they are indeed sent from the claimed domain.
+cryptography
+# this is going to handle the real-world key parsing, it's going to force it to be present so the it gives dkimpy the stronger parser instead
