@@ -52,7 +52,21 @@ services:
     networks:
       - isolated_lab_net
 
+
+# The mailbox will be used to receive emails from the attack-box and the business-box. It will have a custom SMTP server that will be used to receive emails from the attack-box and the business-box.
+# The mailbox will have a shared volume with the attack-box and the business-box, where it will store the emails it receives. The mailbox will also have a custom SMTP server configuration file that will be used to receive emails from the attack-box and the business-box.
+# The mailbox will be running a custom SMTP server that will be used to receive emails from the attack-box and the business-box. The mailbox will also have a custom SMTP server configuration file that will be used to receive emails from the attack-box and the business-box.
+  mailbox-box:
+    build: ./mailbox-environment
+    container_name: mailbox-container
+    networks:
+      - isolated_lab_net
+    volumes:
+      - mailbox-data:/mailbox-data
+
+
 # This is a shared volume that will be used to store the logs from the attack-box to be used by the defense-box.
 # The shared volume will be mounted on both the attack-box and the defense-box, so that the attack-box can write logs to it and the defense-box can read logs from it.
 volumes:
   shared-logs:
+  mailbox-data:
