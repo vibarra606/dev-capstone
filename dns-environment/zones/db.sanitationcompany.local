@@ -1,5 +1,13 @@
 $TTL 3600
+; ^ this is the default time or how long (in seconds) the other DNS servers should cache
+; any record that's inthis file before it asks again, unless a record overrides it
+
 @   IN  SOA   ns1.sanitationcompany.local. admin.sanitationcompany.local. (
+; ^ SOA = "Start of Authority" - required first record in every zone file.
+; "@" means "this zone's own domain" (sanitationcompany.local, taken from
+; named.conf.local's zone declaration). This line names the primary nameserver
+; and the admin contact (written with a dot instead of @ - DNS syntax quirk)
+
         2026112801 ; serial
         3600       ; refresh
         1800       ; retry
@@ -7,8 +15,12 @@ $TTL 3600
         3600 )     ; minimum
 
     IN  NS    ns1.sanitationcompany.local.
+    ; declares ns1 as THE nameserver responsible for this domain - required
+    ; structural record, pairs with the SOA above
 
 ns1 IN  A     127.0.0.1
+; gives ns1 an actual IP address - "A" record = name-to-IPv4-address
+; mapping. Points to ourselves since this container IS ns1
 
 ; SPF record - authorizes which mail servers can send as this domain
 @   IN  TXT   "v=spf1 ip4:172.20.0.0/16 -all"
@@ -16,3 +28,13 @@ ns1 IN  A     127.0.0.1
 ; DMARC record - policy for what happens when SPF/DKIM fail
 _dmarc IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@sanitationcompany.local"
 
+mail._domainkey IN TXT ( "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApTscqhQ+g4Bfst1CjcG2Tddr079DV1ZSQI0e8T2rCHVbflxbxiFrtQ74/c5ZnD2DrlMIoBYtl66TcsYqWzHeLjtjAJKM77JvIBEVNgwWMJqRojX8iNIP/2I3X7/0WX30BVP29VxC/QQJiEumOVtqW3OYIUk9IwjBvxyMjzVSteuT13u5EMCY5kiyyt"
+  "N0LqAgFDROunjRtxYmcnTh3cbs5qBagBA/XZ3gD9zuYrU0foGOd7qt5R6LsrBd9DGMRYZzmPriFnCbJm/QEaWDXjBb4hY83zEZ1bwkeCESubkb6GRYzp1ixcyaKYEeYbrVTEmmfyCD0PVjEmSQsmHrsHptoQIDAQAB" )
+
+
+; ^^^ DKIM record - publishes our public key so receivers can verify signed mail.
+; "mail" is our chosen selector name; it has to match whatever selector we
+; use when we actually sign outgoing messages, so the receiver knows which
+; DNS record to check. Split across two quoted strings because a single TXT
+; string is limited to 255 characters and our key is longer than that - BIND
+; just concatenates them back together.
