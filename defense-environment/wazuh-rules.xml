@@ -1,0 +1,19 @@
+<!--
+    Custom Wazuh rules for the ClickFix demonstration lab.
+
+    This file is mounted into the Wazuh Manager at:
+    /var/ossec/etc/rules/local_rules.xml
+
+    Rule 100100 detects the harmless demonstration event
+    written when the /executed endpoint is requested.
+-->
+
+<group name="local,clickfix,">
+
+    <!-- Detect the PAYLOAD_EXECUTED marker in forwarded application logs. -->
+    <rule id="100100" level="10">
+        <match>PAYLOAD_EXECUTED</match>
+        <description>ClickFix lab demonstration: /executed endpoint was requested</description>
+    </rule>
+
+</group>
