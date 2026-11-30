@@ -9,3 +9,6 @@ defense-environment/wazuh/config/wazuh_indexer_ssl_certs/
 # Python-generated files.
 __pycache__/
 *.pyc
+
+demonstration-controller/evidence-*/
+demonstration-controller/defense-check-log.txt

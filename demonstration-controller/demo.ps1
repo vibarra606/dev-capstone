@@ -1,7 +1,7 @@
 # this is going to be the entry or starting point for the demo controls and watching everything work
 #demo-controller importance
 # just run .\demonstration-controller\demo.ps1 in powershell
-# ^^ if given error run - Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+# ^^ if given error run - Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 # Wrtite-Host is just a command that displays text directly into the PowerShell terminal
 Write-Host ""
@@ -148,6 +148,16 @@ function Test-WazuhDetection {
         Write-Host ""
         Write-Host "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" -ForegroundColor Green
         Write-Host "             DETECTION SUCCESSFUL" -ForegroundColor Green
+        Write-Host "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" -ForegroundColor Green
+        Write-Host "  RECOMMENDED NEXT STEPS (Incident Response)" -ForegroundColor Yellow
+        Write-Host "  ----------------------------------------------" -ForegroundColor DarkGray
+        Write-Host "  1. Isolate the affected workstation from the network." -ForegroundColor Gray
+        Write-Host "  2. Terminate the malicious process / kill the shell session." -ForegroundColor Gray
+        Write-Host "  3. Reset credentials used on the affected machine." -ForegroundColor Gray
+        Write-Host "  4. Review Wazuh alert history for related activity from this host." -ForegroundColor Gray
+        Write-Host "  (Note: Wazuh supports automated Active Response for steps 1-2;" -ForegroundColor DarkGray
+        Write-Host "   this demo focuses on detection, so these steps are manual.)" -ForegroundColor DarkGray
+        Write-Host ""
         Write-Host "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" -ForegroundColor Green
     }
     else {

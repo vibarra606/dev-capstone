@@ -20,7 +20,7 @@ def lure():
 @app.route("/executed")
 def executed():
     log_event(f"PAYLOAD_EXECUTED source={request.remote_addr}")
-    return "ruh ro raggy"
+    return "Windows Update completed successfully. No further action needed. (#youvebeenmalwared)"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

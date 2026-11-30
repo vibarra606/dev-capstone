@@ -8,7 +8,7 @@ This directory contains the active Flask web application and ClickFix lure serve
   * **`/`** – Logs `LURE_VIEWED` and renders `templates/lure.html`.
   * **`/executed`** – Logs `PAYLOAD_EXECUTED` and returns `"ruh ro raggy"` as a harmless demonstration callback.
 * **`requirements.txt`** – Python dependencies (`flask`).
-* **`templates/lure.html`** – Interactive "Critical Update Required" ClickFix lure that copies `curl http://attack-box:5000/executed` to the clipboard and prompts the user to run it via `Win+R`.
+* **`templates/lure.html`** – Interactive "Critical Update Required" ClickFix lure that copies `http://attack-box:5000/executed` to the clipboard and prompts the user to run it via `Win+R`.
 
 ## Verification
 Launch the lure via `.\demonstration-controller\demo.ps1` (Option `[3]`) or inspect recorded events directly:
