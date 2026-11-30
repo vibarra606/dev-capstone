@@ -67,7 +67,7 @@ services:
       # the syslog listener on port 514/udp above. Without this, Wazuh's manager service
       # fails to start correctly and never writes anything to its alert log.
       - ./defense-environment/wazuh/config/wazuh_cluster/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
-      - ./defense-environment/wazuh-rules.xml:/var/ossec/etc/rules/local_rules.xml # Our custom detection rule (#100100) that watches for the ClickFix payload marker
+      - ./defense-environment/wazuh-rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml # Our custom detection rule (#100100) that watches for the ClickFix payload marker
 
   # log-forwarder is a tiny sidecar container whose only job is to watch attack-box's log
   # file and forward every new line to defense-box over syslog (UDP 514). We built it as
