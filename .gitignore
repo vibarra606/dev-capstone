@@ -1,0 +1,11 @@
+﻿# Wazuh-generated TLS certificates and private keys.
+# These are generated locally and should not be committed.
+defense-environment/wazuh/config/wazuh_indexer_ssl_certs/
+
+# Local environment secrets.
+.env
+**/.env
+
+# Python-generated files.
+__pycache__/
+*.pyc

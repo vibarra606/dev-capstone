@@ -1,14 +1,15 @@
-# This is a docker-compose file that will create an isolated network for our lab environment. It will create 4 containers: attack-box, defense-box, business-box, and dns-box.
+﻿# This is a docker-compose file that will create an isolated network for our lab environment. It will create containers: attack-box, defense-box, business-box, dns-box, mailbox-box, and log-forwarder.
 # The attack-box will be used to simulate attacks on the business-box,
 # the defense-box will be used to monitor and defend against those attacks, and the dns-box will be used to resolve domain names for the business-box.
+# The mailbox-box handles our email authentication demo (SPF/DKIM/DMARC), and log-forwarder is a small sidecar whose only job is to carry attack-box's logs over to defense-box so Wazuh can actually see them.
 networks:
   isolated_lab_net:
     driver: bridge
 
-# The attack-box will be used to simulate attacks on the business-box. 
-# It will have a fake website running on port 5000, which will be accessible from the defense-box and business-box. 
-# The attack-box will also have a shared volume with the defense-box, where it will store logs of the attacks it performs. 
-# The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity. 
+# The attack-box will be used to simulate attacks on the business-box.
+# It will have a fake website running on port 5000, which will be accessible from the defense-box and business-box.
+# The attack-box will also have a shared volume with the defense-box, where it will store logs of the attacks it performs.
+# The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity.
 #The business-box will be a simple web server that will be the target of the attacks from the attack-box. The dns-box will be used to resolve domain names for the business-box, so that it can be accessed by its domain name instead of its IP address.
 services:
   attack-box:
@@ -21,52 +22,69 @@ services:
     volumes:
       - shared-logs:/shared-logs # This is where we will store the logs from the attack box to be used by the defense box
 
-
-# The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity.
-# The defense-box will have a shared volume with the attack-box, where it will read the logs from the attack-box and analyze them for any suspicious activity.
-# The defense-box will also have a custom Wazuh rules file that will be used to detect any attacks on the business-box.
-  defense-box:
-    image: wazuh/wazuh-manager:4.9.0 # This is for the  SIEM tasks we have later on the defense side of the project
-    container_name: defense-container
-    networks:
-      - isolated_lab_net
-    ports:
-      - "1514:1514" # Live feed of Windows VM sending security logs so we know our defense worked
-    volumes:
-      - ./defense-environment/wazuh-rules.xml:/var/ossec/etc/rules/local_rules.xml
-
-# The business-box will be a simple web server that will be the target of the attacks from the attack-box.
-# The business-box will have a custom Wazuh rules file that will be used to detect any attacks on the business-box.
+  # business-box is our simulated victim machine. It runs as a non-root "employee" user
+  # (built in business-box/Dockerfile) so that even if the ClickFix payload runs here,
+  # it's stuck with a limited account instead of full root access.
   business-box:
     build: ./business-box
     container_name: business-container
     networks:
       - isolated_lab_net
 
-# The dns-box will be used to resolve domain names for the business-box, so that it can be accessed by its domain name instead of its IP address.
-# The dns-box will be running a DNS server that will resolve the domain name of the business-box to its IP address.
-# The dns-box will also have a custom DNS configuration file that will be used to resolve the domain name of the business-box to its IP address.
+  # dns-box resolves our fake domain (sanitationcompany.local) and also hosts our
+  # SPF, DKIM, and DMARC TXT records, which is what proves our email authentication defense works.
   dns-box:
     build: ./dns-environment
     container_name: dns-container
     networks:
       - isolated_lab_net
 
-
-# The mailbox will be used to receive emails from the attack-box and the business-box. It will have a custom SMTP server that will be used to receive emails from the attack-box and the business-box.
-# The mailbox will have a shared volume with the attack-box and the business-box, where it will store the emails it receives. The mailbox will also have a custom SMTP server configuration file that will be used to receive emails from the attack-box and the business-box.
-# The mailbox will be running a custom SMTP server that will be used to receive emails from the attack-box and the business-box. The mailbox will also have a custom SMTP server configuration file that will be used to receive emails from the attack-box and the business-box.
+  # mailbox-box is our custom SMTP server. It signs outgoing mail with DKIM so we can
+  # prove emails claiming to be from our domain are actually verifiably from us.
   mailbox-box:
     build: ./mailbox-environment
     container_name: mailbox-container
     networks:
       - isolated_lab_net
     volumes:
-      - mailbox-data:/mailbox-data
+      - mailbox-data:/mailbox-data # Keeps the received test emails (inbox.eml) around between restarts
 
+  # The defense-box will be running Wazuh, which is a SIEM tool that will monitor the logs from the attack-box and alert on any suspicious activity.
+  # The defense-box will have a shared volume with the attack-box, where it will read the logs from the attack-box and analyze them for any suspicious activity.
+  # The defense-box will also have a custom Wazuh rules file that will be used to detect any attacks on the business-box.
+  # We also give it a network alias "wazuh.manager" so log-forwarder (below) can find it by that name instead of its container name.
+  defense-box:
+    image: wazuh/wazuh-manager:4.9.0 # This is for the SIEM tasks we have later on the defense side of the project
+    container_name: defense-container
+    networks:
+      isolated_lab_net:
+        aliases:
+          - wazuh.manager # the name log-forwarder's script sends alerts to
+    ports:
+      - "514:514/udp" # This is the syslog port log-forwarder sends attack-box's log entries to, so Wazuh can analyze them
+    volumes:
+      # This file replaces Wazuh's default internal config with one that actually turns on
+      # the syslog listener on port 514/udp above. Without this, Wazuh's manager service
+      # fails to start correctly and never writes anything to its alert log.
+      - ./defense-environment/wazuh/config/wazuh_cluster/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
+      - ./defense-environment/wazuh-rules.xml:/var/ossec/etc/rules/local_rules.xml # Our custom detection rule (#100100) that watches for the ClickFix payload marker
 
-# This is a shared volume that will be used to store the logs from the attack-box to be used by the defense-box.
-# The shared volume will be mounted on both the attack-box and the defense-box, so that the attack-box can write logs to it and the defense-box can read logs from it.
+  # log-forwarder is a tiny sidecar container whose only job is to watch attack-box's log
+  # file and forward every new line to defense-box over syslog (UDP 514). We built it as
+  # its own container instead of modifying attack-box's Flask app, so the attack-box stays
+  # untouched and "pure" as just the lure page.
+  log-forwarder:
+    build: ./log-forwarder
+    container_name: log-forwarder-container
+    restart: unless-stopped # if it crashes, Docker brings it back automatically instead of silently going quiet
+    networks:
+      - isolated_lab_net
+    depends_on:
+      - attack-box   # needs attack-box's log file to exist before it can tail it
+      - defense-box  # needs somewhere to actually forward the logs to
+    volumes:
+      - shared-logs:/shared-logs:ro # read-only: this container can only read attack-box's logs, never modify them
+
 volumes:
   shared-logs:
   mailbox-data:
